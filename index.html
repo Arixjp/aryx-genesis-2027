@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARYX Core — 2027 Worldwide Genesis Release (00:00:00 UTC)</title>
+  <meta name="description" content="Sovereign, 100% self-hosted cryptographic WORM evidence engine for DORA, NIS2, and EU AI Act compliance. Verify 3 Ed25519-signed blocks completely offline at 2027-01-01 00:00:00 UTC." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="ARYX Core — 2027 Worldwide Genesis Release (00:00:00 UTC)" />
+  <meta property="og:description" content="Offline Auditor Verification Challenge: verify Ed25519 + SHA-256d WORM evidence with zero server trust and pure Python stdlib. 5 sovereign PoC slots open for Q1 2027." />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="ARYX Core — 2027 Worldwide Genesis Release" />
+  <meta name="twitter:description" content="Self-hosted WORM Evidence Ledger for DORA, NIS2 &amp; EU AI Act. Worldwide Offline Verification Challenge unlocks 2027-01-01 00:00:00 UTC." />
+  <style>
+    :root {
+      --bg: #050814;
+      --panel: #0c1328;
+      --border: #1e2d52;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at 50% 0%, #102046 0%, var(--bg) 65%);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .wrap {
+      width: 100%;
+      max-width: 920px;
+      background: rgba(12, 19, 40, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.55);
+    }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .pill.live {
+      border-color: var(--emerald);
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+      box-shadow: 0 0 10px currentColor;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 44px);
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    h1 span { color: var(--cyan); }
+    .sub {
+      color: var(--muted);
+      font-size: 16px;
+      margin: 0 0 28px;
+      max-width: 720px;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .unit {
+      background: #070d1f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+    }
+    .unit .num {
+      font-family: Consolas, "Courier New", monospace;
+      font-size: clamp(28px, 5vw, 48px);
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .unit .lbl {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+    .world-clocks {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+    .clock-box {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid #1a2744;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+    }
+    .clock-box .city { color: var(--muted); font-weight: 600; }
+    .clock-box .time {
+      font-family: Consolas, monospace;
+      font-size: 14px;
+      color: var(--cyan);
+      margin-top: 3px;
+    }
+    .panel {
+      background: #070d1f;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 22px;
+    }
+    .panel h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+    .hash {
+      font-family: Consolas, monospace;
+      font-size: 12.5px;
+      word-break: break-all;
+      background: #030712;
+      border: 1px solid #1e293b;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #a7f3d0;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+    .btn-primary {
+      background: var(--cyan);
+      color: #030712;
+    }
+    .btn-primary.locked {
+      background: #1e293b;
+      color: #64748b;
+      pointer-events: none;
+    }
+    .btn-outline {
+      border-color: var(--border);
+      color: var(--text);
+      background: transparent;
+    }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .metric {
+      border: 1px solid #1a2744;
+      border-radius: 8px;
+      padding: 10px;
+      text-align: center;
+    }
+    .metric strong { display: block; font-size: 17px; color: var(--emerald); }
+    .metric span { font-size: 11px; color: var(--muted); }
+    footer {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .hidden { display: none; }
+    @media (max-width: 680px) {
+      .countdown-grid, .world-clocks, .metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="top-bar">
+      <div id="status-pill" class="pill">
+        <span class="dot"></span>
+        <span id="status-text">SCHEDULED LAUNCH · 2027-01-01 00:00:00 UTC</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">Ziajkiewicz Intelligence Studios · ARES-EVIDENCE-1.0</div>
+    </div>
+
+    <h1>ARYX <span>Core</span> · 2027 Genesis Release</h1>
+    <p class="sub">
+      Sovereign, 100% self-hosted cryptographic WORM evidence engine for DORA, NIS2, and EU AI Act compliance.
+      At exactly <strong>00:00:00 UTC on January 1, 2027</strong>, this page automatically unlocks the public
+      <strong>Offline Auditor Verification Challenge</strong> worldwide.
+    </p>
+
+    <section id="countdown-section" class="countdown-grid" aria-label="UTC Countdown">
+      <div class="unit"><div id="d" class="num">--</div><div class="lbl">Days</div></div>
+      <div class="unit"><div id="h" class="num">--</div><div class="lbl">Hours</div></div>
+      <div class="unit"><div id="m" class="num">--</div><div class="lbl">Minutes</div></div>
+      <div class="unit"><div id="s" class="num">--</div><div class="lbl">Seconds</div></div>
+    </section>
+
+    <section class="world-clocks" aria-label="Worldwide Clocks">
+      <div class="clock-box"><div class="city">UTC (Canonical)</div><div id="clk-utc" class="time">--:--:--</div></div>
+      <div class="clock-box"><div class="city">Warsaw / Frankfurt</div><div id="clk-cet" class="time">--:--:--</div></div>
+      <div class="clock-box"><div class="city">Tokyo (JST)</div><div id="clk-jst" class="time">--:--:--</div></div>
+      <div class="clock-box"><div class="city">New York (EST)</div><div id="clk-est" class="time">--:--:--</div></div>
+    </section>
+
+    <section class="panel">
+      <h2 id="challenge-title">Worldwide Offline Verification Challenge (Unlocks at 00:00:00 UTC)</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">
+        Verify 3 Ed25519-signed WORM evidence blocks + Merkle anchor completely offline using pure Python stdlib
+        (<code>python verify_bundle.py</code>) — then try modifying 1 byte without triggering fail-closed rejection.
+      </p>
+      <div class="hash">
+        Sample Bundle Merkle Root (SHA-256d): a24e3358344610a7394a658d94044cc824eba4bfd647cccb558b0f73b649f209<br />
+        Archive SHA-256 (ARYX_SAMPLE_AUDITOR_BUNDLE.zip): cc9b59f91c60b344bd81a915b858ba12ebf3484aac5927d8a06cf7aaec3e5599
+      </div>
+
+      <div class="metrics">
+        <div class="metric"><strong>2.87 ms</strong><span>p50 3-Mirror WORM Commit</span></div>
+        <div class="metric"><strong>10,773 / s</strong><span>Ed25519 + JCS Signing</span></div>
+        <div class="metric"><strong>96 / 96 + 0 CVEs</strong><span>Red-Team Hardened · SBOM</span></div>
+        <div class="metric"><strong>100% Local</strong><span>Zero SaaS · Zero Telemetry</span></div>
+      </div>
+
+      <div class="actions">
+        <a id="download-btn" class="btn btn-primary locked" href="./ARYX_SAMPLE_AUDITOR_BUNDLE.zip" download>
+          Locked Until 00:00:00 UTC
+        </a>
+        <a class="btn btn-outline" href="./SHA256SUMS.txt" target="_blank" rel="noopener">
+          View SHA256SUMS.txt
+        </a>
+        <a class="btn btn-outline" href="mailto:ariel@ziajkiewicz.dev?subject=ARYX%20Core%202027%20PoC%20Pilot">
+          Request 30-Day Sovereign PoC (5 Q1 Slots)
+        </a>
+        <button id="preview-btn" class="btn btn-outline" type="button" style="font-size:12px;">
+          Preview Midnight State
+        </button>
+      </div>
+    </section>
+
+    <footer>
+      <div>Architect &amp; IP Owner: <strong>inż. Ariel Wiktor Ziajkiewicz</strong></div>
+      <div>Contact: <strong>ariel@ziajkiewicz.dev</strong> · Proprietary — All Rights Reserved</div>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const TARGET_UTC_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
+      let forcePreview = false;
+
+      const elD = document.getElementById('d');
+      const elH = document.getElementById('h');
+      const elM = document.getElementById('m');
+      const elS = document.getElementById('s');
+      const pill = document.getElementById('status-pill');
+      const statusText = document.getElementById('status-text');
+      const challengeTitle = document.getElementById('challenge-title');
+      const downloadBtn = document.getElementById('download-btn');
+      const previewBtn = document.getElementById('preview-btn');
+
+      function pad(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
+
+      function fmtZone(now, tz) {
+        try {
+          return new Intl.DateTimeFormat('en-GB', {
+            timeZone: tz,
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: false,
+          }).format(now);
+        } catch {
+          return now.toISOString().slice(11, 19);
+        }
+      }
+
+      function activateLiveState() {
+        elD.textContent = '00';
+        elH.textContent = '00';
+        elM.textContent = '00';
+        elS.textContent = '00';
+        pill.classList.add('live');
+        statusText.textContent = 'GENESIS 2027 LIVE · WORLDWIDE UNLOCKED';
+        challengeTitle.textContent = 'GENESIS 2027 LIVE — Download & Verify Offline Challenge';
+        downloadBtn.classList.remove('locked');
+        downloadBtn.textContent = 'Download Auditor Evidence Bundle (.zip)';
+      }
+
+      function tick() {
+        const now = new Date();
+        document.getElementById('clk-utc').textContent = fmtZone(now, 'UTC');
+        document.getElementById('clk-cet').textContent = fmtZone(now, 'Europe/Warsaw');
+        document.getElementById('clk-jst').textContent = fmtZone(now, 'Asia/Tokyo');
+        document.getElementById('clk-est').textContent = fmtZone(now, 'America/New_York');
+
+        const diff = TARGET_UTC_MS - now.getTime();
+        if (forcePreview || diff <= 0) {
+          activateLiveState();
+          return;
+        }
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        elD.textContent = pad(days);
+        elH.textContent = pad(hours);
+        elM.textContent = pad(mins);
+        elS.textContent = pad(secs);
+      }
+
+      previewBtn.addEventListener('click', function () {
+        forcePreview = !forcePreview;
+        if (!forcePreview) {
+          pill.classList.remove('live');
+          statusText.textContent = 'SCHEDULED LAUNCH · 2027-01-01 00:00:00 UTC';
+          challengeTitle.textContent = 'Worldwide Offline Verification Challenge (Unlocks at 00:00:00 UTC)';
+          downloadBtn.classList.add('locked');
+          downloadBtn.textContent = 'Locked Until 00:00:00 UTC';
+          previewBtn.textContent = 'Preview Midnight State';
+        } else {
+          previewBtn.textContent = 'Return to Live Countdown';
+        }
+        tick();
+      });
+
+      tick();
+      setInterval(tick, 1000);
+    })();
+  </script>
+</body>
+</html>

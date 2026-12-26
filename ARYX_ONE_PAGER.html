@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ARYX Core — Executive One-Pager (B2B / Self-Hosted WORM)</title>
+  <style>
+    :root {
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: #cbd5e1;
+      --accent: #0ea5e9;
+      --accent-dark: #0369a1;
+      --bg-soft: #f8fafc;
+      --ok: #047857;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background: #e2e8f0;
+      line-height: 1.45;
+      font-size: 13px;
+    }
+    .page {
+      max-width: 210mm;
+      min-height: 297mm;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 16mm 16mm 14mm;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    .brand h1 span { color: var(--accent-dark); }
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .meta {
+      text-align: right;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .meta strong { color: var(--ink); font-size: 12px; }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .badge {
+      background: #e0f2fe;
+      color: var(--accent-dark);
+      border: 1px solid #bae6fd;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .hero-box {
+      background: var(--bg-soft);
+      border-left: 4px solid var(--accent-dark);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .hero-box p { margin: 0; font-size: 13px; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 11px 13px;
+    }
+    .card h2 {
+      margin: 0 0 7px;
+      font-size: 13.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent-dark);
+    }
+    ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+    li { margin-bottom: 5px; }
+    pre {
+      margin: 6px 0 0;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 9px 11px;
+      border-radius: 5px;
+      font-family: Consolas, "Courier New", monospace;
+      font-size: 11px;
+      overflow-x: auto;
+      line-height: 1.4;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    th, td {
+      border: 1px solid var(--line);
+      padding: 6px 8px;
+      text-align: left;
+    }
+    th {
+      background: var(--bg-soft);
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .tiers {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .tier {
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 9px 10px;
+      background: #fff;
+    }
+    .tier.featured {
+      border: 2px solid var(--accent-dark);
+      background: #f0f9ff;
+    }
+    .tier h3 {
+      margin: 0 0 4px;
+      font-size: 13px;
+      color: var(--ink);
+    }
+    .tier .price {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-dark);
+      margin-bottom: 5px;
+    }
+    .tier ul { font-size: 11.5px; padding-left: 14px; }
+    footer {
+      border-top: 1px solid var(--line);
+      padding-top: 9px;
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+    footer strong { color: var(--ink); }
+    .print-bar {
+      max-width: 210mm;
+      margin: 0 auto 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+    .print-bar button {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .print-bar { display: none; }
+      .page { box-shadow: none; margin: 0; width: 100%; min-height: auto; padding: 10mm 12mm; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-bar">
+    <span><strong>ARYX Core Executive One-Pager</strong> — gotowy do zapisu jako PDF (format A4, Zero-CDN).</span>
+    <button onclick="window.print()">Drukuj / Zapisz jako PDF</button>
+  </div>
+
+  <main class="page">
+    <div>
+      <header>
+        <div class="brand">
+          <h1>ARYX <span>Core</span> · IT ARES</h1>
+          <p>Suwerenny, kryptograficzny silnik dowodowy WORM dla DORA, NIS2 i EU AI Act</p>
+        </div>
+        <div class="meta">
+          <strong>Ziajkiewicz Intelligence Studios</strong><br />
+          inż. Ariel Wiktor Ziajkiewicz<br />
+          ariel@ziajkiewicz.dev
+        </div>
+      </header>
+
+      <div class="badge-row">
+        <span class="badge">100% Self-Hosted / On-Prem</span>
+        <span class="badge">Ed25519 + SHA-256d + Merkle Root</span>
+        <span class="badge">Offline Auditor Verification (.zip)</span>
+        <span class="badge">Fail-Closed Quarantine (HTTP 423)</span>
+        <span class="badge">Zero SaaS · Zero Telemetry</span>
+      </div>
+
+      <section class="hero-box">
+        <p><strong>Problem, który rozwiązujemy:</strong> Tradycyjne logi SIEM i bazy danych można zmodyfikować po incydencie (nawet przez uprzywilejowanego administratora), a chmurowe usługi audytowe wymagają wynoszenia krytycznych danych poza firmę. <strong>ARYX Core</strong> dostarcza niepodważalny, matematyczny łańcuch dowodowy działający w 100% wewnątrz infrastruktury klienta.</p>
+      </section>
+
+      <section class="grid-2">
+        <div class="card">
+          <h2>Kluczowe możliwości techniczne</h2>
+          <ul>
+            <li><strong>3-Lustrzany WORM Ledger v0.2:</strong> atomowy zapis (okno 45 s), kanonikalizacja <code>ARES_JCS_RESTRICTED_V2</code>, ochrona przed nadpisaniem i wykrywanie zmiany choćby 1 bajtu.</li>
+            <li><strong>Kryptograficzna weryfikacja offline:</strong> 1-kliknięciowy eksport <em>Auditor Evidence Bundle</em> (<code>.zip</code>) z samodzielnym skryptem <code>verify_bundle.py</code> (tylko stdlib Pythona — audytor nie musi ufać żadnemu serwerowi).</li>
+            <li><strong>Aktywna kwarantanna (<code>ARES_GUARD</code>):</strong> wykrycie rozbieżności luster natychmiast blokuje zapis (<code>HTTP 423 Locked</code>) i eskaluje incydent.</li>
+            <li><strong>Zero-Trust Control Plane:</strong> tożsamość Tailscale Serve (Funnel OFF), RBAC (6 ról, zakaz eskalacji i shella), jednorazowe wyzwania Step-Up (Ed25519 / WebAuthn), pełna trwałość SQLite WAL.</li>
+            <li><strong>Kotwiczenie KMS i licencje offline:</strong> adaptery GCP Cloud KMS / Azure Key Vault oraz offline licencjonowanie Ed25519 bez „phone-home”.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>Integracja w 3 linijkach (Python SDK)</h2>
+          <pre>from aryx.client import AryxClient
+
+aryx = AryxClient(
+    base_url="http://127.0.0.1:8080",
+    api_key=API_KEY,
+    signer_key_id="FINOPS-AGENT-01",
+    private_key_hex=ED25519_PRIV_HEX,
+)
+aryx.commit_evidence(
+    event_category="AI_DECISION_ATTESTED",
+    payload={"decision": "APPROVE", "eur": 185000},
+)</pre>
+          <p style="margin: 8px 0 0; font-size: 11.5px; color: var(--muted);">
+            <strong>Weryfikacja przez audytora zewnętrznego (offline):</strong><br />
+            <code>python verify_bundle.py</code> → <code>[VERIFIED OK] blocks=N merkle_root=...</code>
+          </p>
+        </div>
+      </section>
+
+      <section class="card" style="margin-bottom: 14px;">
+        <h2>Architektura wdrożenia (Docker Compose / Kubernetes / Linux systemd + Nginx mTLS)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Komponent</th>
+              <th>Port / Protokół</th>
+              <th>Rola w środowisku produkcyjnym klienta</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>ARYX Core &amp; WORM Gateway</strong></td>
+              <td><code>127.0.0.1:8080</code></td>
+              <td>REST API (FastAPI), podpisy Ed25519, WORM v0.2, RBAC, Step-Up, eksport paczek audytowych</td>
+            </tr>
+            <tr>
+              <td><strong>ARES Mission Control (PWA)</strong></td>
+              <td><code>127.0.0.1:3000</code></td>
+              <td>Panel operatora i audytora (React 19, CSP, <code>no-store</code>, klucze tylko w RAM)</td>
+            </tr>
+            <tr>
+              <td><strong>ARES_GUARD &amp; Metrics</strong></td>
+              <td><code>:3002</code> / <code>:3005</code></td>
+              <td>Daemon kwarantanny TCP oraz metryki Prometheus (<code>/metrics</code>) + Watchdog 24h</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Model licencjonowania B2B (roczna licencja self-hosted, 100% suwerenności danych)</h2>
+        <div class="tiers">
+          <div class="tier">
+            <h3>Standard</h3>
+            <div class="price">od 25 000 PLN / rok</div>
+            <ul>
+              <li>1 węzeł produkcyjny</li>
+              <li>WORM v0.2 + Mission Control UI</li>
+              <li>SDK + Paczki Audytowe <code>.zip</code></li>
+              <li>Licencja offline Ed25519</li>
+            </ul>
+          </div>
+          <div class="tier featured">
+            <h3>Pro (Polecany)</h3>
+            <div class="price">od 55 000 PLN / rok</div>
+            <ul>
+              <li>Do 3 węzłów / klastrów</li>
+              <li>Kotwiczenie GCP KMS / Azure KV</li>
+              <li>K8s + mTLS + Mobile Admin PWA</li>
+              <li>Wsparcie SLA 24h (e-mail/call)</li>
+            </ul>
+          </div>
+          <div class="tier">
+            <h3>Enterprise</h3>
+            <div class="price">Wycena indywidualna</div>
+            <ul>
+              <li>Nielimitowane węzły / środowiska</li>
+              <li>Dedykowane wdrożenie i integracje</li>
+              <li>SLA priorytetowe + audyt wdrożenia</li>
+              <li>Opcjonalny Source Code Escrow</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <div>
+        <strong>Gotowi na 30-dniowy pilotaż (PoC) w Waszej infrastrukturze?</strong><br />
+        15-minutowe demo na żywo + przykładowa Paczka Audytowa <code>.zip</code> do testów offline.
+      </div>
+      <div style="text-align: right;">
+        <strong>ariel@ziajkiewicz.dev</strong><br />
+        © 2026 Ziajkiewicz Intelligence Studios · Poufne / All Rights Reserved
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
