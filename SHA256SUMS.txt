@@ -1,9 +1,9 @@
 # ARYX Core — 2027 Worldwide Genesis Release Official Checksums (SHA-256)
 # Expected Auditor Bundle Merkle Root (SHA-256d): a24e3358344610a7394a658d94044cc824eba4bfd647cccb558b0f73b649f209
-# Verify offline: unzip ARYX_SAMPLE_AUDITOR_BUNDLE.zip && python verify_bundle.py
+# Verify offline: in-browser WebCrypto Verifier on index.html OR unzip ARYX_SAMPLE_AUDITOR_BUNDLE.zip && python verify_bundle.py
 
 cc9b59f91c60b344bd81a915b858ba12ebf3484aac5927d8a06cf7aaec3e5599  ARYX_SAMPLE_AUDITOR_BUNDLE.zip
-4d6952103f710d29e20307f724f9103b66473487fc23e7812b8b6c0850d6f7a6  index.html
+3473d4ed1c33f7de948940d470f8234f85b24b973f4806312b6cec9582f327d0  index.html
 0d6ddffccc5aa340c166b443e285798e9e0ed5c3c943d6c803d3a3de3c2fe0d0  ARYX_ONE_PAGER.html
-da81b8dd57df4bcfc0fba7e753340e5f85ac397f3f6bf221ecbf200947ae52b4  _headers
+30d8fd61f271fc0df7c5d563e5507deef30011814236b7ee2d4b3d48884bfaaa  _headers
 16ceb5ee3e0dc13aa9adf31a3ebbe45a1d965b8c2b9f72eaf84e5911e140ed95  robots.txt

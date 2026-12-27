@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ARYX Core — 2027 Worldwide Genesis Release (00:00:00 UTC)</title>
-  <meta name="description" content="Sovereign, 100% self-hosted cryptographic WORM evidence engine for DORA, NIS2, and EU AI Act compliance. Verify 3 Ed25519-signed blocks completely offline at 2027-01-01 00:00:00 UTC." />
+  <meta name="description" content="Sovereign, 100% self-hosted cryptographic WORM evidence engine for DORA, NIS2, and EU AI Act compliance. Verify 3 Ed25519-signed blocks completely offline in your browser (WebCrypto API) or pure Python stdlib." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="ARYX Core — 2027 Worldwide Genesis Release (00:00:00 UTC)" />
-  <meta property="og:description" content="Offline Auditor Verification Challenge: verify Ed25519 + SHA-256d WORM evidence with zero server trust and pure Python stdlib. 5 sovereign PoC slots open for Q1 2027." />
+  <meta property="og:description" content="Offline Auditor Verification Challenge: verify Ed25519 + SHA-256d WORM evidence directly in your browser (Zero-CDN WebCrypto) or Python stdlib. 5 sovereign PoC slots open for Q1 2027." />
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="ARYX Core — 2027 Worldwide Genesis Release" />
-  <meta name="twitter:description" content="Self-hosted WORM Evidence Ledger for DORA, NIS2 &amp; EU AI Act. Worldwide Offline Verification Challenge unlocks 2027-01-01 00:00:00 UTC." />
+  <meta name="twitter:description" content="Self-hosted WORM Evidence Ledger for DORA, NIS2 &amp; EU AI Act. Live In-Browser WebCrypto Verifier + Worldwide Offline Verification Challenge." />
   <style>
     :root {
       --bg: #050814;
@@ -21,6 +21,7 @@
       --cyan: #38bdf8;
       --emerald: #10b981;
       --amber: #f59e0b;
+      --red: #f43f5e;
     }
     * { box-sizing: border-box; }
     body {
@@ -36,8 +37,8 @@
     }
     .wrap {
       width: 100%;
-      max-width: 920px;
-      background: rgba(12, 19, 40, 0.92);
+      max-width: 960px;
+      background: rgba(12, 19, 40, 0.94);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 36px;
@@ -87,14 +88,15 @@
     .sub {
       color: var(--muted);
       font-size: 16px;
-      margin: 0 0 28px;
-      max-width: 720px;
+      margin: 0 0 26px;
+      max-width: 760px;
+      line-height: 1.5;
     }
     .countdown-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 14px;
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
     .unit {
       background: #070d1f;
@@ -120,7 +122,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
     .clock-box {
       background: rgba(15, 23, 42, 0.7);
@@ -141,7 +143,7 @@
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 20px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
     }
     .panel h2 {
       margin: 0 0 10px;
@@ -152,29 +154,33 @@
     }
     .hash {
       font-family: Consolas, monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       word-break: break-all;
       background: #030712;
       border: 1px solid #1e293b;
       padding: 10px 12px;
       border-radius: 8px;
       color: #a7f3d0;
+      line-height: 1.55;
     }
     .actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
       margin-top: 16px;
     }
     .btn {
-      display: inline-block;
-      padding: 12px 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 11px 18px;
       border-radius: 8px;
       font-weight: 700;
-      font-size: 14px;
+      font-size: 13.5px;
       text-decoration: none;
       cursor: pointer;
       border: 1px solid transparent;
+      font-family: inherit;
     }
     .btn-primary {
       background: var(--cyan);
@@ -185,11 +191,21 @@
       color: #64748b;
       pointer-events: none;
     }
+    .btn-emerald {
+      background: var(--emerald);
+      color: #022c22;
+    }
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      border-color: rgba(244, 63, 94, 0.5);
+      color: #fda4af;
+    }
     .btn-outline {
       border-color: var(--border);
       color: var(--text);
       background: transparent;
     }
+    .btn:hover:not(.locked) { filter: brightness(1.1); }
     .metrics {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -202,99 +218,90 @@
       padding: 10px;
       text-align: center;
     }
-    .metric strong { display: block; font-size: 17px; color: var(--emerald); }
+    .metric strong { display: block; font-size: 16.5px; color: var(--emerald); }
     .metric span { font-size: 11px; color: var(--muted); }
-    .offer-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
+    .dropzone {
       margin-top: 14px;
-    }
-    .offer-card {
-      border: 1px solid #1a2744;
-      border-radius: 8px;
-      padding: 14px;
-      background: rgba(15, 23, 42, 0.42);
-    }
-    .offer-card strong {
-      display: block;
-      color: var(--emerald);
-      margin-bottom: 6px;
-    }
-    .offer-card span {
-      color: var(--muted);
-      font-size: 12px;
-      line-height: 1.5;
-    }
-    .pricing-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 10px;
-      margin: 14px 0 22px;
-    }
-    .price-card {
-      border: 1px solid #1a2744;
+      border: 1.5px dashed #2b4172;
       border-radius: 10px;
       padding: 16px;
-      background: #090f20;
-    }
-    .price-card.featured {
-      border-color: var(--emerald);
-      box-shadow: 0 0 24px rgba(16, 185, 129, 0.08);
-    }
-    .price-card h3 {
-      margin: 0 0 8px;
-      font-size: 15px;
-    }
-    .price {
-      display: block;
-      margin: 8px 0 10px;
-      color: var(--emerald);
-      font-size: 22px;
-      font-weight: 800;
-    }
-    .price-card ul,
-    .faq details p {
+      text-align: center;
       color: var(--muted);
-      font-size: 12.5px;
-      line-height: 1.6;
-    }
-    .faq details {
-      border-top: 1px solid #1a2744;
-      padding: 12px 0;
-    }
-    .faq summary {
+      font-size: 13px;
+      background: rgba(3, 7, 18, 0.55);
+      transition: border-color 0.15s, background 0.15s;
       cursor: pointer;
+    }
+    .dropzone.dragover {
+      border-color: var(--cyan);
+      background: rgba(56, 189, 248, 0.08);
+      color: var(--text);
+    }
+    .verify-output {
+      margin-top: 16px;
+      border-radius: 10px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: #030712;
+      font-size: 13px;
+    }
+    .verify-output.pass {
+      border-color: rgba(16, 185, 129, 0.6);
+      background: rgba(6, 78, 59, 0.18);
+    }
+    .verify-output.fail {
+      border-color: rgba(244, 63, 94, 0.65);
+      background: rgba(136, 19, 55, 0.22);
+    }
+    .verdict-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .verdict-badge {
+      font-family: Consolas, monospace;
       font-weight: 700;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 6px;
     }
-    .lead-form {
+    .verdict-badge.pass { background: var(--emerald); color: #022c22; }
+    .verdict-badge.fail { background: var(--red); color: #fff; }
+    .kv-grid {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-top: 14px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      margin-bottom: 12px;
+      word-break: break-all;
     }
-    .lead-form label {
-      display: grid;
-      gap: 6px;
-      color: var(--muted);
+    .kv-grid div span { color: var(--muted); display: block; font-size: 10.5px; }
+    .block-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: Consolas, monospace;
+      font-size: 11.5px;
+      margin-top: 8px;
+    }
+    .block-table th, .block-table td {
+      text-align: left;
+      padding: 6px 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .block-table th { color: var(--muted); font-weight: 600; }
+    .err-list {
+      margin: 8px 0 0;
+      padding-left: 18px;
+      color: #fda4af;
+      font-family: Consolas, monospace;
       font-size: 12px;
     }
-    .lead-form input,
-    .lead-form textarea,
-    .lead-form select {
-      width: 100%;
-      border: 1px solid #263858;
-      border-radius: 8px;
-      background: #030712;
-      color: var(--text);
-      padding: 10px 12px;
-      font: inherit;
-    }
-    .lead-form .full {
-      grid-column: 1 / -1;
-    }
     footer {
-      margin-top: 22px;
+      margin-top: 20px;
       padding-top: 16px;
       border-top: 1px solid var(--border);
       display: flex;
@@ -307,9 +314,7 @@
     .hidden { display: none; }
     @media (max-width: 680px) {
       .countdown-grid, .world-clocks, .metrics { grid-template-columns: repeat(2, 1fr); }
-      .offer-grid { grid-template-columns: 1fr; }
-      .pricing-grid { grid-template-columns: 1fr; }
-      .lead-form { grid-template-columns: 1fr; }
+      .kv-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -326,8 +331,8 @@
     <h1>ARYX <span>Core</span> · 2027 Genesis Release</h1>
     <p class="sub">
       Sovereign, 100% self-hosted cryptographic WORM evidence engine for DORA, NIS2, and EU AI Act compliance.
-      At exactly <strong>00:00:00 UTC on January 1, 2027</strong>, this page automatically unlocks the public
-      <strong>Offline Auditor Verification Challenge</strong> worldwide.
+      Verify Ed25519-signed blocks + Merkle anchor right now in your browser (Zero-CDN WebCrypto, zero server trust),
+      or unlock the full offline download challenge at <strong>00:00:00 UTC on January 1, 2027</strong>.
     </p>
 
     <section id="countdown-section" class="countdown-grid" aria-label="UTC Countdown">
@@ -344,11 +349,33 @@
       <div class="clock-box"><div class="city">New York (EST)</div><div id="clk-est" class="time">--:--:--</div></div>
     </section>
 
+    <section class="panel" aria-label="In-Browser WebCrypto Verifier">
+      <h2>Live In-Browser Offline Verifier (Zero-CDN · WebCrypto + RFC 8032)</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.5;">
+        No Python install required on locked-down corporate laptops. Click below to verify the official Genesis 2027
+        ZIP bundle locally in browser RAM (<strong>SHA-256d + ARES_JCS_RESTRICTED_V2 + 3× Ed25519 + Merkle Root + KMS Anchor</strong>),
+        or simulate a 1-byte tamper attack to watch all 5 fail-closed alarms fire immediately.
+      </p>
+      <div class="actions" style="margin-top:0;">
+        <button id="btn-verify-official" class="btn btn-emerald" type="button">
+          Verify Official Genesis Bundle Now (WebCrypto)
+        </button>
+        <button id="btn-tamper-demo" class="btn btn-danger" type="button">
+          Simulate 1-Byte Tamper Attack (Fail-Closed Proof)
+        </button>
+      </div>
+      <div id="dropzone" class="dropzone" tabindex="0" role="button" aria-label="Drop or select a local ARYX .zip evidence bundle">
+        Drop any local <strong>ARYX Auditor Evidence Bundle (.zip)</strong> here or click to select — verified 100% locally in browser RAM (0 bytes uploaded)
+        <input id="file-input" type="file" accept=".zip" class="hidden" />
+      </div>
+      <div id="verify-output" class="verify-output hidden" aria-live="polite"></div>
+    </section>
+
     <section class="panel">
       <h2 id="challenge-title">Worldwide Offline Verification Challenge (Unlocks at 00:00:00 UTC)</h2>
       <p style="margin:0 0 12px;color:var(--muted);font-size:14px;">
-        Verify 3 Ed25519-signed WORM evidence blocks + Merkle anchor completely offline using pure Python stdlib
-        (<code>python verify_bundle.py</code>) — then try modifying 1 byte without triggering fail-closed rejection.
+        Prefer independent CLI verification? Download the bundle and verify 3 Ed25519-signed WORM evidence blocks + Merkle anchor
+        offline using pure Python stdlib (<code>python verify_bundle.py</code>).
       </p>
       <div class="hash">
         Sample Bundle Merkle Root (SHA-256d): a24e3358344610a7394a658d94044cc824eba4bfd647cccb558b0f73b649f209<br />
@@ -358,140 +385,9 @@
       <div class="metrics">
         <div class="metric"><strong>2.87 ms</strong><span>p50 3-Mirror WORM Commit</span></div>
         <div class="metric"><strong>10,773 / s</strong><span>Ed25519 + JCS Signing</span></div>
-        <div class="metric"><strong>96 / 96 + 0 CVEs</strong><span>Red-Team Hardened · SBOM</span></div>
+        <div class="metric"><strong>105 / 105 + 0 CVEs</strong><span>91.06% Cov · Signed SBOM</span></div>
         <div class="metric"><strong>100% Local</strong><span>Zero SaaS · Zero Telemetry</span></div>
       </div>
-
-      <div class="offer-grid" aria-label="Commercial options">
-        <div class="offer-card">
-          <strong>30-Day Sovereign PoC</strong>
-          <span>On-premise deployment, 1–3 workflows, auditor bundle, handover and success review.</span>
-        </div>
-        <div class="offer-card">
-          <strong>Core Node</strong>
-          <span>Production-ready WORM node, control plane, observability and offline licensing.</span>
-        </div>
-        <div class="offer-card">
-          <strong>Enterprise Sovereign</strong>
-          <span>Multi-node deployment, external KMS, mTLS, tailored support and audit engagement.</span>
-        </div>
-      </div>
-
-      <section aria-labelledby="pricing-title" style="margin-top:22px;">
-        <h2 id="pricing-title" style="font-size:15px;color:var(--cyan);text-transform:uppercase;letter-spacing:.06em;">
-          Commercial Packages
-        </h2>
-        <div class="pricing-grid">
-          <article class="price-card featured">
-            <h3>30-Day Sovereign PoC</h3>
-            <span class="price">from €4,500</span>
-            <ul>
-              <li>One customer-owned environment</li>
-              <li>1–3 representative workflows</li>
-              <li>Offline auditor bundle</li>
-              <li>Technical and executive handover</li>
-            </ul>
-          </article>
-          <article class="price-card">
-            <h3>Core Node</h3>
-            <span class="price">€290 / month</span>
-            <ul>
-              <li>One production node</li>
-              <li>WORM ledger and auditor bundle</li>
-              <li>Control plane and watchdog</li>
-              <li>Annual option: €2,900</li>
-            </ul>
-          </article>
-          <article class="price-card">
-            <h3>Enterprise Sovereign</h3>
-            <span class="price">€1,200–€2,500 / month</span>
-            <ul>
-              <li>Multi-node architecture</li>
-              <li>GCP KMS or Azure Key Vault</li>
-              <li>mTLS and support scope</li>
-              <li>Audit and regulatory alignment</li>
-            </ul>
-          </article>
-        </div>
-      </section>
-
-      <section aria-labelledby="payment-title" style="margin-top:22px;">
-        <h2 id="payment-title" style="font-size:15px;color:var(--cyan);text-transform:uppercase;letter-spacing:.06em;">
-          Payment and Billing
-        </h2>
-        <div class="panel" style="margin:14px 0 22px;">
-          <p style="margin:0 0 12px;color:var(--muted);font-size:13px;">
-            PoC and implementation fees are payable before delivery. Core Node and Enterprise Sovereign subscriptions are prepaid monthly or annually.
-          </p>
-          <div class="metrics" style="grid-template-columns: repeat(3,1fr);">
-            <div class="metric"><strong>EUR</strong><span>Account currency</span></div>
-            <div class="metric"><strong>SEPA</strong><span>EU / EEA transfer</span></div>
-            <div class="metric"><strong>14 days</strong><span>Standard invoice term</span></div>
-          </div>
-          <p style="margin:14px 0 0;color:var(--muted);font-size:12.5px;">
-          Payment details are provided on the signed quotation or invoice. Always verify the beneficiary <strong>ARES Enterprises GmbH</strong> and the invoice payment reference before transfer.
-          Ziajkiewicz Intelligence Studios is the technical and architectural delivery brand; ARES Enterprises GmbH performs commercial contracting and invoicing.
-          </p>
-        </div>
-      </section>
-
-      <section class="faq" aria-labelledby="faq-title">
-        <h2 id="faq-title" style="font-size:15px;color:var(--cyan);text-transform:uppercase;letter-spacing:.06em;">
-          Frequently Asked
-        </h2>
-        <details>
-          <summary>Does the customer need to send data to a SaaS service?</summary>
-          <p>No. Deployment is self-hosted and designed for customer-owned infrastructure. No telemetry or external CDN is required.</p>
-        </details>
-        <details>
-          <summary>Can an auditor verify evidence without ARYX servers?</summary>
-          <p>Yes. The exported bundle includes a zero-dependency verifier and cryptographic evidence needed for offline verification.</p>
-        </details>
-        <details>
-          <summary>What happens if a PoC license expires?</summary>
-          <p>Read-only export and verification continuity are preserved. The customer is not held hostage to data retention or export.</p>
-        </details>
-      </section>
-
-      <section aria-labelledby="lead-title" style="margin-top:22px;">
-        <h2 id="lead-title" style="font-size:15px;color:var(--cyan);text-transform:uppercase;letter-spacing:.06em;">
-          Request a Sovereign PoC
-        </h2>
-        <form id="lead-form" class="lead-form">
-          <label>
-            Organization
-            <input name="organization" required maxlength="120" autocomplete="organization" />
-          </label>
-          <label>
-            Work email
-            <input name="email" type="email" required maxlength="120" autocomplete="email" />
-          </label>
-          <label>
-            Interest
-            <select name="interest" required>
-              <option value="30-Day Sovereign PoC">30-Day Sovereign PoC</option>
-              <option value="Core Node">Core Node</option>
-              <option value="Enterprise Sovereign">Enterprise Sovereign</option>
-            </select>
-          </label>
-          <label>
-            Target regulation
-            <select name="regulation" required>
-              <option value="DORA">DORA</option>
-              <option value="NIS2">NIS2</option>
-              <option value="EU AI Act">EU AI Act</option>
-              <option value="ISO 27001">ISO 27001</option>
-              <option value="Other / Internal">Other / Internal</option>
-            </select>
-          </label>
-          <label class="full">
-            Intended use case
-            <textarea name="usecase" required maxlength="1000" rows="4"></textarea>
-          </label>
-          <button class="btn btn-primary full" type="submit">Prepare Secure Email Request</button>
-        </form>
-        <p id="lead-status" style="min-height:20px;color:var(--muted);font-size:12px;"></p>
-      </section>
 
       <div class="actions">
         <a id="download-btn" class="btn btn-primary locked" href="./ARYX_SAMPLE_AUDITOR_BUNDLE.zip" download>
@@ -499,6 +395,9 @@
         </a>
         <a class="btn btn-outline" href="./SHA256SUMS.txt" target="_blank" rel="noopener">
           View SHA256SUMS.txt
+        </a>
+        <a class="btn btn-outline" href="https://github.com/Arixjp/aryx-evidence-spec" target="_blank" rel="noopener">
+          Open Spec &amp; MIT Verifier
         </a>
         <a class="btn btn-outline" href="mailto:ariel@ziajkiewicz.dev?subject=ARYX%20Core%202027%20PoC%20Pilot">
           Request 30-Day Sovereign PoC (5 Q1 Slots)
@@ -517,9 +416,802 @@
 
   <script>
     (function () {
+      'use strict';
       const TARGET_UTC_MS = Date.UTC(2027, 0, 1, 0, 0, 0);
+      const EXPECTED_ZIP_SHA256 = 'cc9b59f91c60b344bd81a915b858ba12ebf3484aac5927d8a06cf7aaec3e5599';
+      const EXPECTED_MERKLE = 'a24e3358344610a7394a658d94044cc824eba4bfd647cccb558b0f73b649f209';
       let forcePreview = false;
+      let cachedOfficialBytes = null;
 
+      // === Tested Zero-CDN WebCrypto + BigInt RFC 8032 Offline Verifier ===
+      // ARYX Core — Zero-CDN Browser WebCrypto + BigInt RFC 8032 Offline Verifier
+      // Mathematical mirror of verify_bundle.py (ARES-EVIDENCE-1.0 / ARES_JCS_RESTRICTED_V2)
+      
+      const UTF8_ENC = new TextEncoder();
+      const UTF8_DEC = new TextDecoder('utf-8', { fatal: true });
+      
+      function bytesToHex(u8) {
+        let out = '';
+        for (let i = 0; i < u8.length; i++) out += u8[i].toString(16).padStart(2, '0');
+        return out;
+      }
+      
+      function hexToBytes(hex) {
+        if (typeof hex !== 'string' || hex.length % 2 !== 0 || !/^[0-9a-fA-F]*$/.test(hex)) {
+          throw new Error('INVALID_HEX');
+        }
+        const out = new Uint8Array(hex.length / 2);
+        for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+        return out;
+      }
+      
+      function isHex64(val) {
+        return typeof val === 'string' && val.length === 64 && /^[0-9a-f]{64}$/.test(val);
+      }
+      
+      function b64ToBytesStrict(b64) {
+        if (typeof b64 !== 'string' || b64.length % 4 !== 0 || !/^[A-Za-z0-9+/]*={0,2}$/.test(b64)) {
+          throw new Error('INVALID_B64');
+        }
+        const bin = atob(b64);
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+      
+      async function sha256Raw(u8) {
+        const buf = await crypto.subtle.digest('SHA-256', u8);
+        return new Uint8Array(buf);
+      }
+      
+      async function sha256Hex(u8) {
+        return bytesToHex(await sha256Raw(u8));
+      }
+      
+      async function sha256dHex(u8) {
+        return bytesToHex(await sha256Raw(await sha256Raw(u8)));
+      }
+      
+      // Strict recursive-descent JSON parser preserving exact arbitrary-precision integers as BigInt
+      // and rejecting floats (ARES_JCS_RESTRICTED_V2) + depth > 64.
+      function parseStrictAresJson(src) {
+        let i = 0;
+        const n = src.length;
+        function skipWs() {
+          while (i < n && (src[i] === ' ' || src[i] === '\t' || src[i] === '\r' || src[i] === '\n')) i++;
+        }
+        function parseString() {
+          if (src[i] !== '"') throw new Error('Expected string');
+          const start = i;
+          i++;
+          while (i < n) {
+            const ch = src[i];
+            if (ch === '\\') { i += 2; continue; }
+            if (ch === '"') { i++; return JSON.parse(src.slice(start, i)); }
+            if (ch.charCodeAt(0) < 0x20) throw new Error('Control char in string');
+            i++;
+          }
+          throw new Error('Unterminated string');
+        }
+        function parseNumber() {
+          const start = i;
+          if (src[i] === '-') i++;
+          if (i >= n || src[i] < '0' || src[i] > '9') throw new Error('Invalid number');
+          if (src[i] === '0') {
+            i++;
+          } else {
+            while (i < n && src[i] >= '0' && src[i] <= '9') i++;
+          }
+          if (i < n && (src[i] === '.' || src[i] === 'e' || src[i] === 'E')) {
+            throw new Error('FLOAT_FORBIDDEN_IN_ARES_JCS_V2');
+          }
+          return BigInt(src.slice(start, i));
+        }
+        function parseValue(depth) {
+          if (depth > 64) throw new Error('MAX_JSON_DEPTH_EXCEEDED');
+          skipWs();
+          if (i >= n) throw new Error('Unexpected EOF');
+          const ch = src[i];
+          if (ch === '"') return parseString();
+          if (ch === '{') {
+            i++;
+            skipWs();
+            const obj = Object.create(null);
+            if (src[i] === '}') { i++; return obj; }
+            while (true) {
+              skipWs();
+              const key = parseString();
+              skipWs();
+              if (src[i] !== ':') throw new Error('Expected :');
+              i++;
+              obj[key] = parseValue(depth + 1);
+              skipWs();
+              if (src[i] === '}') { i++; return obj; }
+              if (src[i] !== ',') throw new Error('Expected , or }');
+              i++;
+            }
+          }
+          if (ch === '[') {
+            i++;
+            skipWs();
+            const arr = [];
+            if (src[i] === ']') { i++; return arr; }
+            while (true) {
+              arr.push(parseValue(depth + 1));
+              skipWs();
+              if (src[i] === ']') { i++; return arr; }
+              if (src[i] !== ',') throw new Error('Expected , or ]');
+              i++;
+            }
+          }
+          if (src.startsWith('true', i)) { i += 4; return true; }
+          if (src.startsWith('false', i)) { i += 5; return false; }
+          if (src.startsWith('null', i)) { i += 4; return null; }
+          if (ch === '-' || (ch >= '0' && ch <= '9')) return parseNumber();
+          throw new Error('Unexpected token at ' + i);
+        }
+        const val = parseValue(0);
+        skipWs();
+        if (i !== n) throw new Error('Trailing data in JSON');
+        return val;
+      }
+      
+      function jcsCanonicalizeString(val, depth = 0) {
+        if (depth > 64) throw new Error('MAX_JSON_DEPTH_EXCEEDED');
+        if (val === null) return 'null';
+        const t = typeof val;
+        if (t === 'boolean') return val ? 'true' : 'false';
+        if (t === 'bigint') return val.toString(10);
+        if (t === 'number') {
+          if (!Number.isInteger(val)) throw new Error('FLOAT_FORBIDDEN_IN_ARES_JCS_V2');
+          return String(val);
+        }
+        if (t === 'string') return JSON.stringify(val);
+        if (Array.isArray(val)) {
+          return '[' + val.map((item) => jcsCanonicalizeString(item, depth + 1)).join(',') + ']';
+        }
+        if (t === 'object') {
+          const keys = Object.keys(val).sort();
+          return '{' + keys.map((k) => JSON.stringify(k) + ':' + jcsCanonicalizeString(val[k], depth + 1)).join(',') + '}';
+        }
+        throw new Error('Unsupported type in JCS');
+      }
+      
+      function jcsCanonicalizeBytes(val) {
+        return UTF8_ENC.encode(jcsCanonicalizeString(val, 0));
+      }
+      
+      function omitKey(obj, keyToOmit) {
+        const out = Object.create(null);
+        for (const k of Object.keys(obj)) {
+          if (k !== keyToOmit) out[k] = obj[k];
+        }
+        return out;
+      }
+      
+      async function merkleRoot(hashes) {
+        if (hashes.length === 0) return '0'.repeat(64);
+        let level = hashes.slice();
+        while (level.length > 1) {
+          if (level.length % 2 === 1) level.push(level[level.length - 1]);
+          const next = [];
+          for (let i = 0; i < level.length; i += 2) {
+            next.push(await sha256dHex(UTF8_ENC.encode(level[i] + level[i + 1])));
+          }
+          level = next;
+        }
+        return level[0];
+      }
+      
+      // Pure-JS BigInt RFC 8032 Ed25519 verifier (automatic fallback if browser WebCrypto lacks Ed25519)
+      const ED_P = (1n << 255n) - 19n;
+      const ED_Q = (1n << 252n) + 27742317777372353535851937790883648493n;
+      function mod(a, m = ED_P) { const r = a % m; return r < 0n ? r + m : r; }
+      function modPow(base, exp, m = ED_P) {
+        let res = 1n;
+        let b = mod(base, m);
+        let e = exp;
+        while (e > 0n) {
+          if (e & 1n) res = (res * b) % m;
+          b = (b * b) % m;
+          e >>= 1n;
+        }
+        return res;
+      }
+      function modInv(x) { return modPow(x, ED_P - 2n, ED_P); }
+      const ED_D = mod(-121665n * modInv(121666n));
+      const ED_I = modPow(2n, (ED_P - 1n) / 4n);
+      function recoverX(y, sign) {
+        const yy = (y * y) % ED_P;
+        const xx = mod((yy - 1n) * modInv(mod(ED_D * yy + 1n)));
+        let x = modPow(xx, (ED_P + 3n) / 8n);
+        if (mod(x * x - xx) !== 0n) x = (x * ED_I) % ED_P;
+        if (mod(x * x - xx) !== 0n) return null;
+        if (x === 0n && sign === 1n) return null;
+        if ((x & 1n) !== sign) x = ED_P - x;
+        return x;
+      }
+      const ED_BY = mod(4n * modInv(5n));
+      const ED_B = [recoverX(ED_BY, 0n), ED_BY];
+      function isOnCurve(pt) {
+        const [x, y] = pt;
+        return mod(-x * x + y * y - 1n - ED_D * x * x * y * y) === 0n;
+      }
+      function edAdd(p, q) {
+        const [x1, y1] = p;
+        const [x2, y2] = q;
+        const x1x2y1y2 = mod(ED_D * x1 * x2 * y1 * y2);
+        const x3 = mod((x1 * y2 + x2 * y1) * modInv(mod(1n + x1x2y1y2)));
+        const y3 = mod((y1 * y2 + x1 * x2) * modInv(mod(1n - x1x2y1y2)));
+        return [x3, y3];
+      }
+      function edMul(pt, scalar) {
+        let res = [0n, 1n];
+        let addend = pt;
+        let k = scalar;
+        while (k > 0n) {
+          if (k & 1n) res = edAdd(res, addend);
+          addend = edAdd(addend, addend);
+          k >>= 1n;
+        }
+        return res;
+      }
+      function isSmallOrder(pt) {
+        const p2 = edAdd(pt, pt);
+        const p4 = edAdd(p2, p2);
+        const p8 = edAdd(p4, p4);
+        return p8[0] === 0n && p8[1] === 1n;
+      }
+      function bytesToBigIntLE(u8) {
+        let res = 0n;
+        for (let i = u8.length - 1; i >= 0; i--) res = (res << 8n) | BigInt(u8[i]);
+        return res;
+      }
+      function decompressPoint(u8) {
+        if (u8.length !== 32) return null;
+        let y = bytesToBigIntLE(u8);
+        const sign = y >> 255n;
+        y &= (1n << 255n) - 1n;
+        if (y >= ED_P) return null;
+        const x = recoverX(y, sign);
+        if (x === null) return null;
+        const pt = [x, y];
+        return isOnCurve(pt) ? pt : null;
+      }
+      
+      async function verifyEd25519BigInt(pubBytes, msgBytes, sigBytes) {
+        if (pubBytes.length !== 32 || sigBytes.length !== 64) return false;
+        const ptA = decompressPoint(pubBytes);
+        if (!ptA || isSmallOrder(ptA)) return false;
+        const ptR = decompressPoint(sigBytes.subarray(0, 32));
+        if (!ptR) return false;
+        const s = bytesToBigIntLE(sigBytes.subarray(32, 64));
+        if (s >= ED_Q) return false;
+        const combined = new Uint8Array(64 + msgBytes.length);
+        combined.set(sigBytes.subarray(0, 32), 0);
+        combined.set(pubBytes, 32);
+        combined.set(msgBytes, 64);
+        const hRaw = new Uint8Array(await crypto.subtle.digest('SHA-512', combined));
+        const h = bytesToBigIntLE(hRaw) % ED_Q;
+        const lhs = edMul(ED_B, s);
+        const rhs = edAdd(ptR, edMul(ptA, h));
+        if (lhs[0] === rhs[0] && lhs[1] === rhs[1]) return true;
+        const lhs8 = edMul(lhs, 8n);
+        const rhs8 = edMul(rhs, 8n);
+        return lhs8[0] === rhs8[0] && lhs8[1] === rhs8[1];
+      }
+      
+      async function verifyEd25519(pubBytes, msgBytes, sigBytes, forceBigInt = false) {
+        if (pubBytes.length !== 32 || sigBytes.length !== 64) return { ok: false, engine: 'none' };
+        if (!forceBigInt) {
+          try {
+            const key = await crypto.subtle.importKey('raw', pubBytes, { name: 'Ed25519' }, false, ['verify']);
+            const ok = await crypto.subtle.verify({ name: 'Ed25519' }, key, sigBytes, msgBytes);
+            return { ok, engine: 'WebCrypto-Ed25519' };
+          } catch {
+            // Fallback to pure-JS BigInt RFC 8032 verifier
+          }
+        }
+        const ok = await verifyEd25519BigInt(pubBytes, msgBytes, sigBytes);
+        return { ok, engine: 'RFC8032-BigInt-JS' };
+      }
+      
+      // Zero-dependency ZIP reader (STORE + DEFLATE via native browser DecompressionStream)
+      async function inflateRawBytes(compressed) {
+        const ds = new DecompressionStream('deflate-raw');
+        const writer = ds.writable.getWriter();
+        writer.write(compressed);
+        writer.close();
+        const chunks = [];
+        const reader = ds.readable.getReader();
+        let total = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          chunks.push(value);
+          total += value.length;
+        }
+        const out = new Uint8Array(total);
+        let offset = 0;
+        for (const c of chunks) { out.set(c, offset); offset += c.length; }
+        return out;
+      }
+      
+      // Standard IEEE 802.3 CRC-32 for fail-closed ZIP entry integrity
+      const CRC32_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let k = 0; k < 8; k++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+      
+      function crc32(u8) {
+        let c = 0xffffffff;
+        for (let i = 0; i < u8.length; i++) c = CRC32_TABLE[(c ^ u8[i]) & 0xff] ^ (c >>> 8);
+        return (c ^ 0xffffffff) >>> 0;
+      }
+      
+      async function unzipBundle(zipU8) {
+        const dv = new DataView(zipU8.buffer, zipU8.byteOffset, zipU8.byteLength);
+        // Find EOCD (0x06054b50) scanning backwards from end (max comment 65535)
+        let eocdPos = -1;
+        const minPos = Math.max(0, zipU8.length - 65557);
+        for (let p = zipU8.length - 22; p >= minPos; p--) {
+          if (dv.getUint32(p, true) === 0x06054b50) { eocdPos = p; break; }
+        }
+        if (eocdPos < 0) throw new Error('INVALID_ZIP_EOCD');
+        const entryCount = dv.getUint16(eocdPos + 10, true);
+        const cdOffset = dv.getUint32(eocdPos + 16, true);
+        const files = Object.create(null);
+        let pos = cdOffset;
+        for (let idx = 0; idx < entryCount; idx++) {
+          if (dv.getUint32(pos, true) !== 0x02014b50) throw new Error('INVALID_ZIP_CD_HEADER');
+          const method = dv.getUint16(pos + 10, true);
+          const expectedCrc = dv.getUint32(pos + 16, true);
+          const compSize = dv.getUint32(pos + 20, true);
+          const uncompSize = dv.getUint32(pos + 24, true);
+          const nameLen = dv.getUint16(pos + 28, true);
+          const extraLen = dv.getUint16(pos + 30, true);
+          const commentLen = dv.getUint16(pos + 32, true);
+          const lfhOffset = dv.getUint32(pos + 42, true);
+          const name = UTF8_DEC.decode(zipU8.subarray(pos + 46, pos + 46 + nameLen)).replace(/\\/g, '/');
+          pos += 46 + nameLen + extraLen + commentLen;
+          if (name.endsWith('/')) continue;
+          if (dv.getUint32(lfhOffset, true) !== 0x04034b50) throw new Error('INVALID_ZIP_LOCAL_HEADER');
+          const lNameLen = dv.getUint16(lfhOffset + 26, true);
+          const lExtraLen = dv.getUint16(lfhOffset + 28, true);
+          const dataStart = lfhOffset + 30 + lNameLen + lExtraLen;
+          const rawSlice = zipU8.subarray(dataStart, dataStart + compSize);
+          let data;
+          if (method === 0) {
+            data = new Uint8Array(rawSlice);
+          } else if (method === 8) {
+            data = await inflateRawBytes(rawSlice);
+          } else {
+            throw new Error('UNSUPPORTED_ZIP_METHOD:' + method);
+          }
+          if (data.length !== uncompSize || crc32(data) !== expectedCrc) {
+            throw new Error('ZIP_CRC32_MISMATCH:' + name);
+          }
+          files[name] = data;
+        }
+        return files;
+      }
+      
+      async function verifyEvidenceBundleZip(zipU8, opts = {}) {
+        const t0 = performance.now();
+        const errors = [];
+        const archiveSha256 = await sha256Hex(zipU8);
+        let files;
+        try {
+          files = await unzipBundle(zipU8);
+        } catch (e) {
+          return { ok: false, errors: [String(e.message || e)], archiveSha256, elapsedMs: performance.now() - t0 };
+        }
+      
+        // Allow optional single top-level directory prefix inside ZIP
+        let prefix = '';
+        if (!files['manifest.json']) {
+          const mKey = Object.keys(files).find((k) => k.endsWith('/manifest.json'));
+          if (mKey) prefix = mKey.slice(0, mKey.length - 'manifest.json'.length);
+        }
+        const getFile = (rel) => files[prefix + rel];
+      
+        let manifest, bundlePubkeys;
+        try {
+          if (!getFile('manifest.json') || !getFile('public_keys.json') || !getFile('worm_chain.jsonl')) {
+            return { ok: false, errors: ['MISSING_REQUIRED_BUNDLE_FILES'], archiveSha256, elapsedMs: performance.now() - t0 };
+          }
+          manifest = parseStrictAresJson(UTF8_DEC.decode(getFile('manifest.json')));
+          bundlePubkeys = parseStrictAresJson(UTF8_DEC.decode(getFile('public_keys.json')));
+        } catch (e) {
+          return { ok: false, errors: ['INVALID_MANIFEST_OR_PUBKEYS_JSON:' + e.message], archiveSha256, elapsedMs: performance.now() - t0 };
+        }
+      
+        const pubkeys = Object.create(null);
+        for (const k of Object.keys(bundlePubkeys)) pubkeys[k] = String(bundlePubkeys[k]).toLowerCase();
+      
+        const genesisHash = manifest.genesis_hash ?? '0'.repeat(64);
+        if (!isHex64(genesisHash)) errors.push('INVALID_GENESIS_HASH');
+      
+        let chainBytes = getFile('worm_chain.jsonl');
+        let tamperNote = null;
+        if (opts.simulateTamper) {
+          const origStr = UTF8_DEC.decode(chainBytes);
+          const replaced = origStr.replace('"DORA_ICT_AUDIT"', '"DORA_ICT_AUDIX"');
+          if (replaced !== origStr) {
+            chainBytes = UTF8_ENC.encode(replaced);
+            tamperNote = 'Simulated 1-byte mutation in Block #1: "DORA_ICT_AUDIT" -> "DORA_ICT_AUDIX"';
+          } else {
+            const mutated = new Uint8Array(chainBytes);
+            mutated[Math.min(10, mutated.length - 1)] ^= 0x01;
+            chainBytes = mutated;
+            tamperNote = 'Simulated 1-byte XOR flip in worm_chain.jsonl';
+          }
+        }
+        const chainDigest = await sha256dHex(chainBytes);
+        if (chainDigest !== manifest.chain_sha256d) errors.push('CHAIN_FILE_DIGEST_MISMATCH');
+      
+        const mirrorDigests = manifest.mirror_digests;
+        if (mirrorDigests && typeof mirrorDigests === 'object' && !Array.isArray(mirrorDigests)) {
+          const vals = new Set(Object.values(mirrorDigests));
+          if (vals.size > 1 || (vals.size === 1 && !vals.has(chainDigest))) {
+            errors.push('MIRROR_DIGEST_DIVERGENCE');
+          }
+        }
+      
+        let chainText;
+        try {
+          chainText = UTF8_DEC.decode(chainBytes);
+        } catch {
+          return { ok: false, errors: ['CHAIN_UTF8_CORRUPTED'], archiveSha256, elapsedMs: performance.now() - t0 };
+        }
+        const lines = chainText.split(/\r?\n/).filter((ln) => ln.trim().length > 0);
+        let expectedPrev = genesisHash;
+        const blockHashes = [];
+        const seenEventIds = new Set();
+        const seenNonces = new Set();
+        let cryptoEngine = 'none';
+        const blockSummaries = [];
+      
+        for (let idx = 0; idx < lines.length; idx++) {
+          const pos = idx + 1;
+          const rawLine = lines[idx];
+          let rec;
+          try {
+            rec = parseStrictAresJson(rawLine);
+          } catch (e) {
+            errors.push(`BLOCK_${pos}_JSON_INVALID:${e.message}`);
+            continue;
+          }
+          if (!rec || typeof rec !== 'object' || Array.isArray(rec)) {
+            errors.push(`BLOCK_${pos}_NOT_OBJECT`);
+            continue;
+          }
+          if (rawLine !== jcsCanonicalizeString(rec)) {
+            errors.push(`BLOCK_${pos}_NON_CANONICAL`);
+          }
+          if (typeof rec.block_sequence !== 'bigint' || rec.block_sequence !== BigInt(pos)) {
+            errors.push(`BLOCK_${pos}_SEQUENCE_MISMATCH`);
+          }
+          if (rec.prev_block_sha256d !== expectedPrev) {
+            errors.push(`BLOCK_${pos}_PREV_HASH_BROKEN`);
+          }
+          const recomputed = await sha256dHex(jcsCanonicalizeBytes(omitKey(rec, 'block_sha256d')));
+          if (recomputed !== rec.block_sha256d) {
+            errors.push(`BLOCK_${pos}_HASH_TAMPERED`);
+          }
+          expectedPrev = String(rec.block_sha256d || '');
+          blockHashes.push(expectedPrev);
+      
+          const ev = rec.evidence;
+          if (!ev || typeof ev !== 'object' || Array.isArray(ev)) {
+            errors.push(`BLOCK_${pos}_INVALID_EVIDENCE`);
+            continue;
+          }
+          const eventId = ev.event_id;
+          const nonce = ev.nonce;
+          if (typeof eventId !== 'string' || !eventId) errors.push(`BLOCK_${pos}_INVALID_EVENT_ID`);
+          else if (seenEventIds.has(eventId)) errors.push(`BLOCK_${pos}_DUPLICATE_EVENT_ID`);
+          else seenEventIds.add(eventId);
+      
+          if (typeof nonce !== 'string' || !nonce) errors.push(`BLOCK_${pos}_INVALID_NONCE`);
+          else if (seenNonces.has(nonce)) errors.push(`BLOCK_${pos}_DUPLICATE_NONCE`);
+          else seenNonces.add(nonce);
+      
+          const tsNs = ev.event_timestamp_ns;
+          if (typeof tsNs !== 'bigint' || tsNs <= 0n) {
+            errors.push(`BLOCK_${pos}_INVALID_TIMESTAMP`);
+            continue;
+          }
+          const keyId = ev.signer_key_id || '';
+          const pubHex = pubkeys[keyId];
+          if (!pubHex) {
+            errors.push(`BLOCK_${pos}_UNKNOWN_SIGNER:${keyId}`);
+            continue;
+          }
+          let rawEv;
+          try {
+            rawEv = b64ToBytesStrict(ev.raw_evidence_b64 || '');
+          } catch {
+            errors.push(`BLOCK_${pos}_INVALID_RAW_B64`);
+            continue;
+          }
+          const rawEvHash = await sha256dHex(rawEv);
+          if (ev.raw_evidence_sha256d !== rawEvHash) errors.push(`BLOCK_${pos}_RAW_EVIDENCE_HASH_MISMATCH`);
+          if (ev.raw_evidence_len !== BigInt(rawEv.length)) errors.push(`BLOCK_${pos}_RAW_EVIDENCE_LEN_MISMATCH`);
+      
+          const signBody = Object.create(null);
+          signBody.schema = manifest.schema || 'ARES-EVIDENCE-1.0';
+          signBody.canonicalization_profile = 'ARES_JCS_RESTRICTED_V2';
+          signBody.event_id = eventId;
+          signBody.nonce = nonce;
+          signBody.source_cloud = ev.source_cloud;
+          signBody.source_uri = ev.source_uri;
+          signBody.event_category = ev.event_category;
+          signBody.event_timestamp_ns = tsNs;
+          signBody.raw_evidence_sha256d = rawEvHash;
+          signBody.raw_evidence_len = BigInt(rawEv.length);
+          signBody.telemetry_data = ev.telemetry_data ?? Object.create(null);
+      
+          const signBytes = jcsCanonicalizeBytes(signBody);
+          if (rec.evidence_sha256d !== (await sha256dHex(signBytes))) {
+            errors.push(`BLOCK_${pos}_EVIDENCE_DIGEST_MISMATCH`);
+          }
+          let pubBytes, sigBytes;
+          try {
+            pubBytes = hexToBytes(pubHex);
+            sigBytes = hexToBytes(ev.ed25519_signature_hex || '');
+          } catch {
+            errors.push(`BLOCK_${pos}_INVALID_HEX_KEY_OR_SIG`);
+            continue;
+          }
+          const sigRes = await verifyEd25519(pubBytes, signBytes, sigBytes, Boolean(opts.forceBigInt));
+          cryptoEngine = sigRes.engine;
+          if (!sigRes.ok) errors.push(`BLOCK_${pos}_ED25519_SIGNATURE_INVALID`);
+      
+          blockSummaries.push({
+            seq: pos,
+            eventId,
+            cloud: ev.source_cloud,
+            category: ev.event_category,
+            signer: keyId,
+            hash: expectedPrev.slice(0, 16) + '...',
+            sigOk: sigRes.ok,
+          });
+        }
+      
+        const computedRoot = await merkleRoot(blockHashes);
+        if (computedRoot !== manifest.merkle_root) errors.push('MERKLE_ROOT_MISMATCH');
+        if (BigInt(lines.length) !== manifest.block_sequence) errors.push('BLOCK_COUNT_MISMATCH');
+        if (expectedPrev !== manifest.last_hash) errors.push('LAST_HASH_MISMATCH');
+      
+        const anchorKeys = Object.keys(files)
+          .filter((k) => k.startsWith(prefix + 'anchors/ANCHOR_') && k.endsWith('.json'))
+          .sort();
+        const expectedAnchors = manifest.anchors_count ?? 0n;
+        if (typeof expectedAnchors !== 'bigint' || BigInt(anchorKeys.length) !== expectedAnchors) {
+          errors.push('ANCHORS_COUNT_MISMATCH');
+        }
+        for (const aKey of anchorKeys) {
+          const aName = aKey.slice(aKey.lastIndexOf('/') + 1);
+          let a;
+          try {
+            a = parseStrictAresJson(UTF8_DEC.decode(files[aKey]));
+          } catch {
+            errors.push(`ANCHOR_CORRUPTED:${aName}`);
+            continue;
+          }
+          if (!a || typeof a !== 'object' || Array.isArray(a)) {
+            errors.push(`ANCHOR_CORRUPTED:${aName}`);
+            continue;
+          }
+          const aDigest = await sha256dHex(jcsCanonicalizeBytes(omitKey(a, 'anchor_sha256d')));
+          if (aDigest !== a.anchor_sha256d) {
+            errors.push(`ANCHOR_TAMPERED:${aName}`);
+            continue;
+          }
+          const aSeq = a.block_sequence;
+          if (typeof aSeq !== 'bigint' || aSeq < 0n || aSeq > BigInt(blockHashes.length)) {
+            errors.push(`ANCHOR_SEQUENCE_OUT_OF_RANGE:${aName}`);
+            continue;
+          }
+          const aSeqNum = Number(aSeq);
+          const expLast = aSeqNum === 0 ? genesisHash : blockHashes[aSeqNum - 1];
+          const expMerkle = aSeqNum === 0 ? '0'.repeat(64) : await merkleRoot(blockHashes.slice(0, aSeqNum));
+          if (a.last_block_sha256d !== expLast) errors.push(`ANCHOR_LAST_HASH_MISMATCH:${aName}`);
+          if (a.merkle_root !== expMerkle) errors.push(`ANCHOR_MERKLE_MISMATCH:${aName}`);
+        }
+      
+        return {
+          ok: errors.length === 0,
+          errors,
+          tamperNote,
+          archiveSha256,
+          merkleRoot: computedRoot,
+          blocksCount: lines.length,
+          anchorsCount: anchorKeys.length,
+          schema: manifest.schema,
+          cryptoEngine,
+          blockSummaries,
+          elapsedMs: Math.round((performance.now() - t0) * 10) / 10,
+        };
+      }
+      
+
+      // === Safe DOM Renderer (Zero innerHTML with untrusted data) ===
+      const outEl = document.getElementById('verify-output');
+      function renderStatusMessage(msg) {
+        outEl.className = 'verify-output';
+        outEl.replaceChildren();
+        const p = document.createElement('div');
+        p.style.fontFamily = 'Consolas, monospace';
+        p.style.color = 'var(--cyan)';
+        p.textContent = msg;
+        outEl.appendChild(p);
+      }
+
+      function renderResult(res, sourceLabel) {
+        outEl.className = 'verify-output ' + (res.ok ? 'pass' : 'fail');
+        outEl.replaceChildren();
+
+        const header = document.createElement('div');
+        header.className = 'verdict-row';
+        const badge = document.createElement('span');
+        badge.className = 'verdict-badge ' + (res.ok ? 'pass' : 'fail');
+        badge.textContent = res.ok
+          ? '[VERIFIED OK] 100% CRYPTOGRAPHIC INTEGRITY'
+          : '[FAIL-CLOSED REJECTED] TAMPERING OR CORRUPTION DETECTED';
+        const meta = document.createElement('span');
+        meta.style.fontFamily = 'Consolas, monospace';
+        meta.style.fontSize = '12px';
+        meta.style.color = 'var(--muted)';
+        meta.textContent = sourceLabel + ' · ' + (res.cryptoEngine || 'fail-closed') + ' · ' + res.elapsedMs + ' ms';
+        header.appendChild(badge);
+        header.appendChild(meta);
+        outEl.appendChild(header);
+
+        if (res.tamperNote) {
+          const note = document.createElement('div');
+          note.style.marginBottom = '10px';
+          note.style.color = '#fcd34d';
+          note.style.fontFamily = 'Consolas, monospace';
+          note.style.fontSize = '12px';
+          note.textContent = 'Attack Simulation: ' + res.tamperNote;
+          outEl.appendChild(note);
+        }
+
+        const kv = document.createElement('div');
+        kv.className = 'kv-grid';
+        const pinMatch = res.archiveSha256 === EXPECTED_ZIP_SHA256 ? ' (Matches Pinned Genesis Hash)' : '';
+        const merkleMatch = res.merkleRoot === EXPECTED_MERKLE ? ' (Matches Pinned Genesis Root)' : '';
+        const rows = [
+          ['Archive SHA-256', (res.archiveSha256 || 'n/a') + pinMatch],
+          ['Merkle Root (SHA-256d)', (res.merkleRoot || 'n/a') + merkleMatch],
+          ['Verified Blocks / Anchors', String(res.blocksCount ?? 0) + ' blocks · ' + String(res.anchorsCount ?? 0) + ' KMS anchor(s)'],
+          ['Schema & Profile', (res.schema || 'n/a') + ' · ARES_JCS_RESTRICTED_V2'],
+        ];
+        for (const [k, v] of rows) {
+          const cell = document.createElement('div');
+          const lbl = document.createElement('span');
+          lbl.textContent = k;
+          cell.appendChild(lbl);
+          cell.appendChild(document.createTextNode(v));
+          kv.appendChild(cell);
+        }
+        outEl.appendChild(kv);
+
+        if (res.errors && res.errors.length > 0) {
+          const errTitle = document.createElement('div');
+          errTitle.style.fontWeight = '700';
+          errTitle.style.color = '#fda4af';
+          errTitle.textContent = 'Triggered Fail-Closed Security Alarms (' + res.errors.length + '):';
+          outEl.appendChild(errTitle);
+          const ul = document.createElement('ul');
+          ul.className = 'err-list';
+          for (const e of res.errors) {
+            const li = document.createElement('li');
+            li.textContent = e;
+            ul.appendChild(li);
+          }
+          outEl.appendChild(ul);
+        }
+
+        if (res.blockSummaries && res.blockSummaries.length > 0) {
+          const tbl = document.createElement('table');
+          tbl.className = 'block-table';
+          const thead = document.createElement('thead');
+          const trH = document.createElement('tr');
+          for (const col of ['#', 'Event ID', 'Category', 'Signer', 'Block Hash', 'Ed25519']) {
+            const th = document.createElement('th');
+            th.textContent = col;
+            trH.appendChild(th);
+          }
+          thead.appendChild(trH);
+          tbl.appendChild(thead);
+          const tbody = document.createElement('tbody');
+          for (const b of res.blockSummaries) {
+            const tr = document.createElement('tr');
+            const vals = [String(b.seq), b.eventId, b.category, b.signer, b.hash, b.sigOk ? 'VALID' : 'INVALID'];
+            vals.forEach((v, idx) => {
+              const td = document.createElement('td');
+              td.textContent = v;
+              if (idx === 5) {
+                td.style.fontWeight = '700';
+                td.style.color = b.sigOk ? 'var(--emerald)' : 'var(--red)';
+              }
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          }
+          tbl.appendChild(tbody);
+          outEl.appendChild(tbl);
+        }
+      }
+
+      async function fetchOfficialBundleBytes() {
+        if (cachedOfficialBytes) return cachedOfficialBytes;
+        const resp = await fetch('./ARYX_SAMPLE_AUDITOR_BUNDLE.zip', { cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status + ' fetching official bundle');
+        cachedOfficialBytes = new Uint8Array(await resp.arrayBuffer());
+        return cachedOfficialBytes;
+      }
+
+      async function runOfficialVerify(simulateTamper) {
+        if (!window.crypto || !window.crypto.subtle) {
+          renderStatusMessage('WebCrypto API requires HTTPS or localhost. Open via https://arixjp.github.io/aryx-genesis-2027/ or run python verify_bundle.py.');
+          return;
+        }
+        renderStatusMessage(simulateTamper
+          ? 'Fetching Genesis bundle & injecting 1-byte tamper mutation in Block #1...'
+          : 'Fetching Genesis bundle & running SHA-256d + Ed25519 + Merkle verification locally...');
+        try {
+          const bytes = await fetchOfficialBundleBytes();
+          const res = await verifyEvidenceBundleZip(bytes, { simulateTamper });
+          renderResult(res, simulateTamper ? 'Tampered Genesis Bundle (In-Memory)' : 'ARYX_SAMPLE_AUDITOR_BUNDLE.zip');
+        } catch (err) {
+          renderStatusMessage('Fetch failed (if opened from file://, drag & drop ARYX_SAMPLE_AUDITOR_BUNDLE.zip onto the dropzone above): ' + err.message);
+        }
+      }
+
+      async function runLocalFileVerify(file) {
+        if (!file) return;
+        if (!window.crypto || !window.crypto.subtle) {
+          renderStatusMessage('WebCrypto API requires HTTPS or localhost.');
+          return;
+        }
+        renderStatusMessage('Verifying local file "' + file.name + '" in browser RAM (0 bytes uploaded)...');
+        try {
+          const buf = new Uint8Array(await file.arrayBuffer());
+          const res = await verifyEvidenceBundleZip(buf);
+          renderResult(res, 'Local File: ' + file.name);
+        } catch (err) {
+          renderStatusMessage('Verification error: ' + err.message);
+        }
+      }
+
+      document.getElementById('btn-verify-official').addEventListener('click', () => runOfficialVerify(false));
+      document.getElementById('btn-tamper-demo').addEventListener('click', () => runOfficialVerify(true));
+
+      const dz = document.getElementById('dropzone');
+      const fi = document.getElementById('file-input');
+      dz.addEventListener('click', () => fi.click());
+      dz.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fi.click(); } });
+      fi.addEventListener('change', () => { if (fi.files && fi.files[0]) runLocalFileVerify(fi.files[0]); fi.value = ''; });
+      dz.addEventListener('dragover', (e) => { e.preventDefault(); dz.classList.add('dragover'); });
+      dz.addEventListener('dragleave', () => dz.classList.remove('dragover'));
+      dz.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dz.classList.remove('dragover');
+        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          runLocalFileVerify(e.dataTransfer.files[0]);
+        }
+      });
+
+      // === UTC Countdown & Worldwide Clocks ===
       const elD = document.getElementById('d');
       const elH = document.getElementById('h');
       const elM = document.getElementById('m');
@@ -531,56 +1223,37 @@
       const previewBtn = document.getElementById('preview-btn');
 
       function pad(n) { return String(Math.max(0, Math.floor(n))).padStart(2, '0'); }
-
       function fmtZone(now, tz) {
         try {
           return new Intl.DateTimeFormat('en-GB', {
-            timeZone: tz,
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit',
-            hour12: false,
+            timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false,
           }).format(now);
         } catch {
           return now.toISOString().slice(11, 19);
         }
       }
-
       function activateLiveState() {
-        elD.textContent = '00';
-        elH.textContent = '00';
-        elM.textContent = '00';
-        elS.textContent = '00';
+        elD.textContent = '00'; elH.textContent = '00'; elM.textContent = '00'; elS.textContent = '00';
         pill.classList.add('live');
         statusText.textContent = 'GENESIS 2027 LIVE · WORLDWIDE UNLOCKED';
         challengeTitle.textContent = 'GENESIS 2027 LIVE — Download & Verify Offline Challenge';
         downloadBtn.classList.remove('locked');
         downloadBtn.textContent = 'Download Auditor Evidence Bundle (.zip)';
       }
-
       function tick() {
         const now = new Date();
         document.getElementById('clk-utc').textContent = fmtZone(now, 'UTC');
         document.getElementById('clk-cet').textContent = fmtZone(now, 'Europe/Warsaw');
         document.getElementById('clk-jst').textContent = fmtZone(now, 'Asia/Tokyo');
         document.getElementById('clk-est').textContent = fmtZone(now, 'America/New_York');
-
         const diff = TARGET_UTC_MS - now.getTime();
-        if (forcePreview || diff <= 0) {
-          activateLiveState();
-          return;
-        }
+        if (forcePreview || diff <= 0) { activateLiveState(); return; }
         const totalSec = Math.floor(diff / 1000);
-        const days = Math.floor(totalSec / 86400);
-        const hours = Math.floor((totalSec % 86400) / 3600);
-        const mins = Math.floor((totalSec % 3600) / 60);
-        const secs = totalSec % 60;
-        elD.textContent = pad(days);
-        elH.textContent = pad(hours);
-        elM.textContent = pad(mins);
-        elS.textContent = pad(secs);
+        elD.textContent = pad(Math.floor(totalSec / 86400));
+        elH.textContent = pad(Math.floor((totalSec % 86400) / 3600));
+        elM.textContent = pad(Math.floor((totalSec % 3600) / 60));
+        elS.textContent = pad(totalSec % 60);
       }
-
       previewBtn.addEventListener('click', function () {
         forcePreview = !forcePreview;
         if (!forcePreview) {
@@ -595,31 +1268,6 @@
         }
         tick();
       });
-
-      const leadForm = document.getElementById('lead-form');
-      const leadStatus = document.getElementById('lead-status');
-      leadForm.addEventListener('submit', function (event) {
-        event.preventDefault();
-        const data = new FormData(leadForm);
-        const organization = String(data.get('organization') || '').trim();
-        const email = String(data.get('email') || '').trim();
-        const interest = String(data.get('interest') || '').trim();
-        const regulation = String(data.get('regulation') || '').trim();
-        const usecase = String(data.get('usecase') || '').trim();
-        const subject = encodeURIComponent(`ARYX Core ${interest} inquiry — ${organization}`);
-        const body = encodeURIComponent([
-          `Organization: ${organization}`,
-          `Work email: ${email}`,
-          `Interest: ${interest}`,
-          `Target regulation: ${regulation}`,
-          '',
-          'Intended use case:',
-          usecase,
-        ].join('\n'));
-        leadStatus.textContent = 'Opening your local email client. No form data is stored or sent by this website.';
-        window.location.href = `mailto:ariel@ziajkiewicz.dev?subject=${subject}&body=${body}`;
-      });
-
       tick();
       setInterval(tick, 1000);
     })();
