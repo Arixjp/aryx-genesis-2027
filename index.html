@@ -204,6 +204,28 @@
     }
     .metric strong { display: block; font-size: 17px; color: var(--emerald); }
     .metric span { font-size: 11px; color: var(--muted); }
+    .offer-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .offer-card {
+      border: 1px solid #1a2744;
+      border-radius: 8px;
+      padding: 14px;
+      background: rgba(15, 23, 42, 0.42);
+    }
+    .offer-card strong {
+      display: block;
+      color: var(--emerald);
+      margin-bottom: 6px;
+    }
+    .offer-card span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
     footer {
       margin-top: 22px;
       padding-top: 16px;
@@ -218,6 +240,7 @@
     .hidden { display: none; }
     @media (max-width: 680px) {
       .countdown-grid, .world-clocks, .metrics { grid-template-columns: repeat(2, 1fr); }
+      .offer-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -268,6 +291,21 @@
         <div class="metric"><strong>10,773 / s</strong><span>Ed25519 + JCS Signing</span></div>
         <div class="metric"><strong>96 / 96 + 0 CVEs</strong><span>Red-Team Hardened · SBOM</span></div>
         <div class="metric"><strong>100% Local</strong><span>Zero SaaS · Zero Telemetry</span></div>
+      </div>
+
+      <div class="offer-grid" aria-label="Commercial options">
+        <div class="offer-card">
+          <strong>30-Day Sovereign PoC</strong>
+          <span>On-premise deployment, 1–3 workflows, auditor bundle, handover and success review.</span>
+        </div>
+        <div class="offer-card">
+          <strong>Core Node</strong>
+          <span>Production-ready WORM node, control plane, observability and offline licensing.</span>
+        </div>
+        <div class="offer-card">
+          <strong>Enterprise Sovereign</strong>
+          <span>Multi-node deployment, external KMS, mTLS, tailored support and audit engagement.</span>
+        </div>
       </div>
 
       <div class="actions">
